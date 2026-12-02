@@ -37,7 +37,7 @@ namespace ams::mitm::fs {
                 size_t table_size = 0;
                 for (BuildDirectoryContext * const cur_dir : tree->GetDirectories()) {
                     cur_dir->entry_offset = static_cast<u32>(table_size);
-                    table_size += EntrySize<DirectoryEntry>(cur_dir->name_len);
+                    table_size += GetEntrySize<DirectoryEntry>(cur_dir->name_len);
                     ++num_dirs;
 
                     if (cur_dir->parent != nullptr) {

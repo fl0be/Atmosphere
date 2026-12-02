@@ -73,7 +73,7 @@ namespace ams::mitm::fs::romfs {
     }
 
     template<typename Entry>
-    constexpr ALWAYS_INLINE size_t EntrySize(size_t name_len) {
+    constexpr ALWAYS_INLINE size_t GetEntrySize(size_t name_len) {
         return sizeof(Entry) + util::AlignUp(name_len, sizeof(u32));
     }
 

@@ -38,10 +38,15 @@ namespace ams::mitm::fs::romfs {
 
     void *AllocateTrackedImpl(AllocationType type, size_t size);
 
+    ALWAYS_INLINE bool TryAllocateTracked(void *&out, AllocationType type, size_t size) {
+        out = AllocateTrackedImpl(type, size);
+        return out != nullptr;
+    }
+
     template<typename T = void>
-    ALWAYS_INLINE T *AllocateTracked(AllocationType type, size_t size, bool abort_on_failure = true) {
+    ALWAYS_INLINE T *AllocateTracked(AllocationType type, size_t size) {
         void * const mem = AllocateTrackedImpl(type, size);
-        AMS_ABORT_UNLESS(!abort_on_failure || mem != nullptr);
+        AMS_ABORT_UNLESS(mem != nullptr);
         return static_cast<T *>(mem);
     }
 
@@ -52,14 +57,14 @@ namespace ams::mitm::fs::romfs {
         NON_COPYABLE(TrackedBuffer);
         NON_MOVEABLE(TrackedBuffer);
         private:
-            T * const m_buffer;
+            T * const m_pointer;
             const AllocationType m_type;
             const size_t m_size;
         public:
-            TrackedBuffer(AllocationType type, size_t size) : m_buffer(AllocateTracked<T>(type, size)), m_type(type), m_size(size) { /* ... */ }
-            ~TrackedBuffer() { FreeTracked(m_type, m_buffer, m_size); }
+            TrackedBuffer(AllocationType type, size_t size) : m_pointer(AllocateTracked<T>(type, size)), m_type(type), m_size(size) { /* ... */ }
+            ~TrackedBuffer() { FreeTracked(m_type, m_pointer, m_size); }
 
-            T *GetBuffer() const { return m_buffer; }
+            T *GetPointer() const { return m_pointer; }
             size_t GetSize() const { return m_size; }
     };
 

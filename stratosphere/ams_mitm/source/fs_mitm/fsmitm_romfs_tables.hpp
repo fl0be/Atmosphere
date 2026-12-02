@@ -33,11 +33,9 @@ namespace ams::mitm::fs::romfs {
         protected:
             DynamicTableCache(size_t sz) {
                 m_cache_size = util::CeilingPowerOfTwo(std::min(sz, MaxCachedSize));
-                m_cache = AllocateTracked(AllocationType_TableCache, m_cache_size, false);
-                while (m_cache == nullptr) {
+                while (!TryAllocateTracked(m_cache, AllocationType_TableCache, m_cache_size)) {
                     m_cache_size  >>= 1;
                     AMS_ABORT_UNLESS(m_cache_size  >= 16_KB);
-                    m_cache = AllocateTracked(AllocationType_TableCache, m_cache_size, false);
                 }
                 m_cache_bitsize = util::CountTrailingZeros(m_cache_size);
             }
@@ -155,7 +153,7 @@ namespace ams::mitm::fs::romfs {
             }
 
             Entry *AppendEntry(u32 name_len) {
-                const size_t entry_size = EntrySize<Entry>(name_len);
+                const size_t entry_size = GetEntrySize<Entry>(name_len);
 
                 AMS_ABORT_UNLESS(m_written + m_held + entry_size <= m_size);
 
@@ -177,12 +175,12 @@ namespace ams::mitm::fs::romfs {
             TrackedBuffer<u32> m_buckets;
         public:
             BucketTable(AllocationType type, size_t count) : m_buckets(type, GetBucketTableSize(count)) {
-                std::fill_n(m_buckets.GetBuffer(), count, EmptyEntry);
+                std::fill_n(m_buckets.GetPointer(), count, EmptyEntry);
             }
 
             template<typename Entry>
             ALWAYS_INLINE void ChainEntry(Entry *entry, u32 entry_offset, u32 parent_offset, const char *name, size_t name_len) {
-                u32 * const buckets = m_buckets.GetBuffer();
+                u32 * const buckets = m_buckets.GetPointer();
                 const u32 bucket = GetBucketIndex(parent_offset, name, name_len, GetBucketCount(m_buckets.GetSize()));
                 entry->hash = buckets[bucket];
                 buckets[bucket] = entry_offset;

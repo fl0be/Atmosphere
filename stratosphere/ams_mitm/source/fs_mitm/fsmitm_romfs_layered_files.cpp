@@ -118,7 +118,7 @@ namespace ams::mitm::fs {
                     /* Calculate offsets. */
                     cur_file->offset = placed.offset;
                     cur_file->entry_offset = static_cast<u32>(table_size);
-                    table_size += EntrySize<FileEntry>(cur_file->name_len);
+                    table_size += GetEntrySize<FileEntry>(cur_file->name_len);
                     ++num_files;
                 }
                 *out_partition_size = partition.GetSize();

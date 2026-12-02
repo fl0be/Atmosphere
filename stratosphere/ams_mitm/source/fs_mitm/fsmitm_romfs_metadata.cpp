@@ -73,7 +73,7 @@ namespace ams::mitm::fs {
             AMS_ABORT_UNLESS(m_dir_table.has_value() || m_layout.dir_entry_size == 0);
             AMS_ABORT_UNLESS(buckets.m_buckets.GetSize() == m_layout.dir_bucket_size);
 
-            R_ABORT_UNLESS(fsFileWrite(std::addressof(m_file->m_file), m_layout.DirBucketOffset(), buckets.m_buckets.GetBuffer(), m_layout.dir_bucket_size, FsWriteOption_None));
+            R_ABORT_UNLESS(fsFileWrite(std::addressof(m_file->m_file), m_layout.DirBucketOffset(), buckets.m_buckets.GetPointer(), m_layout.dir_bucket_size, FsWriteOption_None));
             m_dir_table.reset();
             m_dir_buckets_written = true;
         }
