@@ -63,7 +63,7 @@ namespace ams::mitm::fs {
 
         DirectoryEntry *MetadataWriter::AppendDirectoryEntry(u32 name_len) {
             if (!m_dir_table.has_value()) {
-                m_dir_table.emplace(std::addressof(m_file->m_file), m_layout.DirEntryOffset(), m_layout.dir_entry_size);
+                m_dir_table.emplace(m_file->m_file, m_layout.DirEntryOffset(), m_layout.dir_entry_size);
             }
             return m_dir_table->AppendEntry(name_len);
         }
@@ -71,16 +71,14 @@ namespace ams::mitm::fs {
         void MetadataWriter::WriteDirectoryBuckets(const BucketTable &buckets) {
             AMS_ABORT_UNLESS(!m_dir_buckets_written);
             AMS_ABORT_UNLESS(m_dir_table.has_value() || m_layout.dir_entry_size == 0);
-            AMS_ABORT_UNLESS(buckets.m_buckets.GetSize() == m_layout.dir_bucket_size);
-
-            R_ABORT_UNLESS(fsFileWrite(std::addressof(m_file->m_file), m_layout.DirBucketOffset(), buckets.m_buckets.GetPointer(), m_layout.dir_bucket_size, FsWriteOption_None));
+            R_ABORT_UNLESS(fsFileWrite(std::addressof(m_file->m_file), m_layout.DirBucketOffset(), buckets.GetBuckets(), m_layout.dir_bucket_size, FsWriteOption_None));
             m_dir_table.reset();
             m_dir_buckets_written = true;
         }
 
         FileEntry *MetadataWriter::AppendFileEntry(u32 name_len) {
             if (!m_file_table.has_value()) {
-                m_file_table.emplace(std::addressof(m_file->m_file), m_layout.FileEntryOffset(), m_layout.file_entry_size);
+                m_file_table.emplace(m_file->m_file, m_layout.FileEntryOffset(), m_layout.file_entry_size);
             }
             return m_file_table->AppendEntry(name_len);
         }

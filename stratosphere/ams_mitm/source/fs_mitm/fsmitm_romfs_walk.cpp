@@ -87,7 +87,7 @@ namespace ams::mitm::fs {
 
             }
 
-            void VisitStorageDirectory(LayeredTree *tree, DataSourceType source_type, BuildDirectoryContext *parent, u32 parent_offset, const Header &header, DirectoryTableReader &dir_table, FileTableReader &file_table) {
+            void VisitStorageDirectory(LayeredTree *tree, DataSourceType source_type, BuildDirectoryContext *parent, u32 parent_offset, const Header &header, TableReader<DirectoryEntry> &dir_table, TableReader<FileEntry> &file_table) {
                 const DirectoryEntry *parent_entry = dir_table.GetEntry(parent_offset);
                 if (AMS_UNLIKELY(parent_entry == nullptr)) {
                     return;
@@ -150,8 +150,8 @@ namespace ams::mitm::fs {
 
         void AddStorage(LayeredTree *tree, ams::fs::IStorage *storage, DataSourceType source_type, const Header &header) {
             /* Read tables. */
-            DirectoryTableReader dir_table(storage, header.directory_entry_offset, header.directory_entry_size);
-            FileTableReader file_table(storage, header.file_entry_offset, header.file_entry_size);
+            TableReader<DirectoryEntry> dir_table(*storage, header.directory_entry_offset, header.directory_entry_size);
+            TableReader<FileEntry> file_table(*storage, header.file_entry_offset, header.file_entry_size);
 
             VisitStorageDirectory(tree, source_type, tree->GetRoot(), 0x0, header, dir_table, file_table);
         }

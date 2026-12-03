@@ -57,7 +57,7 @@ namespace ams::mitm::fs {
             }
 
             void WriteDirectoryTable(const LayeredTree &tree, MetadataWriter *writer, const MetadataLayout &layout) {
-                BucketTable buckets(AllocationType_TableCache, GetBucketCount(layout.dir_bucket_size));
+                BucketTable buckets(layout.dir_bucket_size);
                 for (const BuildDirectoryContext * const cur_dir : tree.GetDirectories()) {
                     DirectoryEntry * const cur_entry = writer->AppendDirectoryEntry(cur_dir->name_len);
 
@@ -68,7 +68,7 @@ namespace ams::mitm::fs {
                     cur_entry->sibling = cur_dir->sibling_entry_offset;
                     cur_entry->child   = cur_dir->child_entry_offset;
                     cur_entry->file    = cur_dir->first_file_entry_offset;
-                    buckets.ChainEntry(cur_entry, cur_dir->entry_offset, parent_offset, cur_dir->name, cur_dir->name_len);
+                    buckets.LinkEntry(cur_entry, cur_dir->entry_offset, parent_offset, cur_dir->name, cur_dir->name_len);
 
                     /* Set name. */
                     SetEntryName(cur_entry, cur_dir->name, cur_dir->name_len);

@@ -16,6 +16,7 @@
 #include <stratosphere.hpp>
 #include "fsmitm_romfs_tree.hpp"
 #include "fsmitm_romfs_format.hpp"
+#include "fsmitm_romfs_tables.hpp"
 
 namespace ams::mitm::fs {
 
@@ -25,6 +26,8 @@ namespace ams::mitm::fs {
 
         LayeredTree::LayeredTree(ncm::ProgramId program_id) {
             AcquireRomfsHeap(program_id);
+
+            SetNcaKeyMissing(false);
 
             const auto res = m_directories.emplace(std::unique_ptr<BuildDirectoryContext>(CreateContext<BuildDirectoryContext>("", 0, nullptr)));
             AMS_ABORT_UNLESS(res.second);
